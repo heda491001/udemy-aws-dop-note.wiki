@@ -656,13 +656,18 @@ hands-on!
 create a codedeploy [application]
 
   - set a name for codedeploy [application]
-  - set a name for deploy target
-  - set a role for it
+  - set a name for deploy target type
+      - EC2 instance / on-permiss server
+      - Lambda Function
+      - ECS
+
+  (create a deployment group)
+  - set a role for deployment
       you can create a role using the template : codedeploy - this is for ec2 deployment
   - choose a deployment type
       - in-place
       - blue/green  
-  - select the deploy target
+  - select the deploy target 
       basically match the instance based on tags setting 
   - deployment setting 
       all-at-once
@@ -679,30 +684,485 @@ then start the deploy
 ----
 
 ## 3-24-CodeDeploy - Deployment Groups Discussion
+
+
+hands-on! 
+
+----
+====== tips - Deployment Groups Discussion ======
+
+once you create a [Application] in the CodeDeploy console
+you can just add [deployment-group] to it
+
+    just the same way we did when we create Application .
+    we need 
+      - set a role for deployment
+      - choose a deployment type
+      - select the deploy target 
+      - deployment setting 
+      - select load balancer
+
+this means you can deploy the same application ,
+(managed using the same version control)
+deploy to different group
+
+most common usage is to deploy to different env
+  like 
+    dev/test/prod
+
+
+----
+
 ## 3-25-CodeDeploy - Deployment Configurations
+
+hands-on! 
+
+----
+====== tips - Deployment Configurations ======
+
+for deployment group setting 
+we need to choose of deploy type
+
+  * in-place
+
+      - it is a rolling deploy strategy 
+      - you can choose addtion setting to deploy 
+          all-at-once
+          one-a-time
+          half-a-time
+          (above three are default setting)
+          you can also create your own like 
+            a persentage or number of health node
+
+  * blue green
+
+      this mean we need to create new instance in every deployment 
+
+      it's easier to using ASG as a target. 
+      but you can also choose to manually pervision new instance everytime
+
+      if you choose blue-green , the load-balancer setting is needed
+
+----
 ## 3-26-CodeDeploy - appspec.yml Deep Dive
+
+hands-on! 
+
+----
+====== tips - appspec.yml Deep Dive ======
+
+files
+  this is where we copy file to the target server
+    source: -> from
+    destination: -> to
+
+hooks 
+  this where we define the phases of deployment 
+    sush as
+      ApplicationStop / ApplicationInstall / ApplicationStart / ValidationService .....
+  basically , we choose a script to run in each phase
+    these script need to in the package you choose, 
+    not in the target server
+
+----
+
+
 ## 3-27-CodeDeploy - Hooks & Environment Variables
+
+hands-on! 
+
+----
+====== tips - Hooks & Environment Variables ======
+
+the hooks are different 
+depends on
+  - deployment type
+      ec2/lambda/ecs
+  - the strategy
+      in-place/blue-green
+  - have a load balancer or not
+
+you can have some env-var in the deployment file
+  such as
+    APPLICATION_NAME / DEPLOYMENT_ID / DEPLOY_GROUP_ID ......
+
+refer below for more info
+  https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html#appspec-hooks-server
+
+----
+
 ## 3-28-CodeDeploy - CloudWatch Events, CloudWatch Logs, CloudWatch Alarms, Triggers
+
+hands-on! 
+
+----
+====== tips - CloudWatch Events, CloudWatch Logs, CloudWatch Alarms, Triggers ======
+
+refer here for some usage of CW-event
+https://docs.aws.amazon.com/codedeploy/latest/userguide/monitoring-cloudwatch-events.html
+
+
+as a event source 
+  for example , we can :
+    - Use Lambda to pass a notification to a Slack 
+    - Push data about deployments or instances to a Kinesis stream 
+      to support comprehensive, real-time status monitoring.
+    - Use CloudWatch alarm actions 
+      to automatically stop, terminate, reboot, or recover Amazon EC2 instances 
+      when a deployment or instance event you specify occurs.
+
+  and you can have a similar feature at [CodeDeploy-Application-Notification]
+    it's more simple to setup,
+    but target can only be SNS or AWS-Chatbot
+      # Chatbot 
+        is a new service that you can send message to some software
+        including Slack / AWS-Chime
+          Chime - a amazon version Teams
+
+
+----
+
 ## 3-29-CodeDeploy - Rollbacks
+
+----
+====== tips - Rollbacks ======
+
+refer here for Rollbacks
+  https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html
+
+if we dont setup a auto rollback , we can deploy a previous version manually
+or , you could setup a auto rollback in codedeploy
+
+at [Application] click edit
+    -> [Advanced - optional]
+    -> [rollback]
+  
+it is not enable by default , you can choose
+  - Roll back when a deployment fails
+  - Roll back when alarm thresholds are met
+
+for the alarm , 
+  you also need to attach a CW-Alarm in the Advanced setting [Alarm] 
+
+----
+
 ## 3-30-CodeDeploy - On-Premise Instances Setup
+
+
+----
+====== tips - On-Premise Instances Setup ======
+
+as we mentioned before , how CodeDeploy work is 
+  - we have a CodeDeploy central service in the aws
+  - we have a CodeDeploy-agent in each instances
+      the agent is polling the CodeDeploy central services all the time ,
+      and start the deploy once they polled some info to start a deploy 
+      
+      # this polling module seems also using in jenkins for working node ,anyway , it's quite common 
+
+so the main idea to regist a on-permiss instance ,
+is we need somehow access aws from on-permiss instance ,
+for download deploy resource and polling the status using codedeploy agent
+
+for that purpose, we have 2 ways ,
+  1) create a IAM user for each on-permiss instance 
+        - is easy to setup 
+        - no-scale
+        - only work for some number of instances
+  2) use IAM role , and AWS-STS 
+        - can-scale
+        - can work for lots fo instances
+        - actually , more secure
+        - but , quite Complicated 
+        (regist on-permiss is hard enough , this will be Nightmare...)
+
+1) 
+  refer here for info
+    https://docs.aws.amazon.com/codedeploy/latest/userguide/register-on-premises-instance-iam-user-arn.html
+
+  steps:
+    Step 1: Create an IAM user for the on-premises instance
+    Step 2: Assign permissions to the IAM user
+    Step 3: Get the IAM user credentials
+    Step 4: Add a configuration file to the on-premises instance
+    Step 5: Install and configure the AWS CLI
+    Step 6: Set the AWS_REGION environment variable (Ubuntu Server and RHEL only)
+    Step 7: Install the CodeDeploy agent
+    Step 8: Register the on-premises instance with CodeDeploy
+    Step 9: Tag the on-premises instance
+    Step 10: Deploy application revisions to the on-premises instance
+    Step 11: Track deployments to the on-premises instance
+
+2) 
+  refer here for info
+    https://docs.aws.amazon.com/codedeploy/latest/userguide/register-on-premises-instance-iam-session-arn.html
+
+
+----
+
+
 ## 3-31-CodeDeploy - Deploy to AWS Lambda
+
+----
+====== tips - Deploy to AWS Lambda ======
+
+
+refer here for Lambda deploy group setting
+  https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html#deployment-configuration-lambda
+
+
+there are much less hook than ec2 , 
+we only have 
+  - BeforeAllowTraffic
+  - AfterAllowTraffic 
+
+refer here for Lambda appsec.yml
+  https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html#appspec-hooks-lambda
+
+
+----
 
 
 ## 3-32-CodePipeline - Overview
+pdf page 17
+
+----
+====== CodePipeline ======
+
+• Continuous delivery
+• Visual workflow
+
+• Source: GitHub / CodeCommit / Amazon S3
+• Build: CodeBuild / Jenkins / etc…
+• Load Testing: 3rd party tools
+• Deploy: AWS CodeDeploy / Beanstalk / CloudFormation / ECS…
+
+• Made of stages:
+  • Each stage can have sequential actions and / or parallel actions
+  • Stages examples: Build / Test / Deploy / Load Test / etc…
+  • Manual approval can be defined at any stage
+
+----
+
+''''
+
+----
+====== Technology Stack for CICD ======
+----
+image::https://user-images.githubusercontent.com/35751560/180818311-1f0b256b-fa11-4761-8e4b-3a9744f0371e.png[]
+
+''''
+----
+====== AWS CodePipeline Artifacts ======
+• Each pipeline stage can create ”artifacts”
+• Artifacts are passed stored in Amazon S3 and passed on to the next stage
+----
+image::https://user-images.githubusercontent.com/35751560/180818610-da3f42ad-a1cd-44ba-92b2-b03e7d2d7221.png[]
+
+
 ## 3-33-CodePipeline - CodeCommit & CodeDeploy
+
+----
+====== tips - CodeCommit & CodeDeploy ======
+
+when create a CodePipeline
+
+  Step 2 : Add source stage
+  
+    - if using the codecommit as a Source provider
+      the pipeline worked based on branch ,you need a pipeline for each branch
+
+    - Change detection options , we have 
+          1. CW-Events(recommended)
+              you can see this event in the Event-Bridge
+          2. CodePipeline itself
+              for above , if you scheduled pipeline every 1h . it will checkout code like that
+
+  Step 4 : Add deploy stage
+
+    - you can choose a region for deploy 
+      mean you can deploy to multi-region in one central pipeline
+
+
+----
+
+
 ## 3-34-CodePipeline - Adding CodeBuild
+----
+====== tips - Adding CodeBuild ======
+
+in pipeline page 
+
+  click [edit] , then you can see [add stage]
+      just add any stage name you want
+          then you can add  actions in it .
+          you can also add actions beside another one 
+              they will run parallelly
+
+----
 ## 3-35-CodePipeline - Artifacts, Encryption and S3
+
+----
+====== tips - Artifacts, Encryption and S3 ======
+
+- codebuild also have a artifact part
+  it's different with the pipeline artifact , 
+  but could be used in the pipeline
+
+----
+
 ## 3-36-CodePipeline - Manual Approval Steps
+
+----
+====== tips - Manual Approval Steps ======
+
+
+----
+
 ## 3-37-CodePipeline - CloudWatch Events Integration
+----
+====== tips - CloudWatch Events Integration ======
+
+----
 ## 3-38-CodePipeline - Stage Actions, Sequential & Parallel
+----
+====== tips - CloudWatch Events Integration ======
+
+if you define your pipeline as code ,
+your action is stage will have a run-order
+  - same run-order will execute parallelly
+  - different run order will run orderly
+
+----
 ## 3-39-CodePipeline - All Integrations
+----
+====== tips - All Integrations ======
+
+all Action provide :
+
+Approval
+  manual approval
+
+Build
+  codebuild
+  jenkins
+
+deploy
+  AWS Appconfig
+  CloudFormation 
+  CloudFormation Stack instances
+  CloudFormation Stack Set
+  CodeDeploy
+  ElasticBeanstalk
+  OpsWorksStacks
+  ServiceCatalog
+  Alexa Skills Kit
+  ECS
+  ECS (Blue/green)
+  S3
+
+invoke
+  lambda
+  AWS StepFunctions
+  Snyk
+
+source
+  codecommit
+  ECR
+  S3
+  Bitbucket
+  github (V1/V2/enterprise)
+
+Test
+  Device Farm
+  jenkins
+  BlazeMeter
+  Ghost inspector UI testing
+  Micro Focus StormRunner Load
+  Runscpoe API Monitoring  
+
+
+
+
+----
 ## 3-40-CodePipeline - Custom Action Jobs with AWS Lambda
+
+----
+====== tips - Custom Action Jobs with AWS Lambda ======
+
+refer here for info
+    https://docs.aws.amazon.com/codepipeline/latest/userguide/actions-invoke-lambda-function.html
+
+Here are some ways Lambda functions can be used in pipelines:
+  - To create resources on demand in one stage of a pipeline using AWS CloudFormation and delete them in another stage.
+  - To deploy application versions with zero downtime in AWS Elastic Beanstalk with a Lambda function that swaps CNAME values.
+  - To deploy to Amazon ECS Docker instances.
+  - To back up resources before building or deploying by creating an AMI snapshot.
+  - To add integration with third-party products to your pipeline, such as posting messages to an IRC client.
+
+notes:
+  - lambda's execution role need to have below role
+      "codepipeline:PutJobSuccessResult",
+      "codepipeline:PutJobFailureResult"
+
+----
 ## 3-41-CodePipeline - CloudFormation
+
+----
+====== tips - CloudFormation ======
+
+you can use a CloudFormation as a stage action,
+  for example , 
+    to create a ec2 intances for testing 
+
+but also , you can define you pipeline as a CloudFormation
+
+  refer here for some examples:
+    https://docs.aws.amazon.com/codepipeline/latest/userguide/tutorials-cloudformation.html
+
+  this give the benifit to re-create a pipeline
+    since the source is just track a specify branch in repos (such as CodeCommit)
+    we may need to create a similar pipeline using a different branch
+  
+    # you can also clone a pipeline in the console
+      but it will be more manual
+
+Here is a very good example for pipeline
+  https://github.com/aws-samples/codepipeline-nested-cfn
+
+  a full stack 
+    code repos -> test -> deploy to STG for UAT -> deploy to PROD
+
+  
+
+
+----
+
 ## 3-42-CodePipeline - Good Blog to Read
+----
+====== tips - Good Blog to Read ======
+
+  https://aws.amazon.com/blogs/devops/implementing-gitflow-using-aws-codepipeline-aws-codecommit-aws-codebuild-and-aws-codedeploy/
+
+  
+
+----
 ## 3-43-CodeStar - Overview
+----
+====== tips - CodeStar ======
+
+a more easier ui to create a stack of aws resource for you development 
+
+has lots of template , 
+in the back bone , it's still the services we talked above
+
+  
+
+----
 ## 3-44-Jenkins - Architecture
 ## 3-45-Jenkins - Setup on EC2
 ## 3-46-Jenkins - AWS Plugins
+
 ## 3-47-WhitePapers to Read - AWS Certified DevOps Engineer Professional
 ## 3-48-Domain 1: Section Cleanup
 
