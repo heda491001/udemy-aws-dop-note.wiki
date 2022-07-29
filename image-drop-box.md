@@ -1,6 +1,10 @@
 copy all image for wiki here
 
 # 3(Domain1)-SDLC-Automation.asciidoc
+![image](https://user-images.githubusercontent.com/35751560/181000515-780e9e66-8215-4ea9-b2da-ec4e378840d3.png)
+
+![image](https://user-images.githubusercontent.com/35751560/181000352-310ac2ef-722a-4bd2-ad8c-c5ef0cd3597f.png)
+
 ![image](https://user-images.githubusercontent.com/35751560/180818610-da3f42ad-a1cd-44ba-92b2-b03e7d2d7221.png)
 ![image](https://user-images.githubusercontent.com/35751560/180818311-1f0b256b-fa11-4761-8e4b-3a9744f0371e.png)
 ![image](https://user-images.githubusercontent.com/35751560/180659588-660e34aa-546d-47dd-a557-f35f51087fdf.png)
