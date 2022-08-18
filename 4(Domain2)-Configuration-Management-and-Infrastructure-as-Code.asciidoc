@@ -348,8 +348,7 @@ after run sam deploy
 
 
 
-## 99. Step Functions - Overview
-
+## 99. Step Functions - Overview 
 ----
 use case 
     when oyu have a very complex workflow 
@@ -357,9 +356,34 @@ use case
 
 workflow defination will be in a json file
     it can be transform to a view and you can view in console
-
     you can also view the result & status on the view after execution
-     
+
+intergration with EventBridge
+    trigger
+        e.x. 
+            StepFunction status changed -> send a email you dev team when the status is failed
+    target
+        e.x.
+            execute the StepFunction by some CRON schedule setting
+----
+''''
+
+
+
+## 100. API Gateway - Overview
+----
+API Gateway support both 
+    REST and Socket
+
+the API can be define in 
+    Swagger
+    Open API3 file 
+(both in json format)
+
+EndPoint type
+    - Regional
+    - Edged optimized
+    - private
 
 
 
@@ -368,21 +392,107 @@ workflow defination will be in a json file
 
 
 
-## XXXXXXXXX
-
+## 101. API Gateway - Integration with Lambda
 ----
 
+if you using a api gateway for you lambda as front , 
+you may see the setting in api gateway's setting like below 
+
+""""
+Intergratin request
+    type: LAMBDA_PROXY
+""""
+        this means the api gateway will pass the whole request message to lambda
+
+in the [Intergratin request] setting 
+you can add some mapping template ,
+    means you can modify the payload before goes to lambda
+
+in the similar way , you can also modify the respones from the lambda
+----
+''''
+
+
+
+## 102. API Gateway - Stages and Deployments
+----
+Stage variables are like env vars for API_Gateway
+
+can be used in :
+    - Lambda ARN
+    - HTTP Endpoint
+    - Parameter mapping template
+
+use case :
+    - config HTTP endpoints your stages talk to (dev,test,prod...)
+    - pass config params to Lambda through mapping template
 
 ----
 ''''
 
 
 
-## XXXXXXXXX
+## 103. API Gateway - Canary Deployments
+----
+
+you can also define Canary Deployments on API_Gateway side.
+
+----
+''''
+
+
+
+## 104. API Gateway - Deployments and Canary Testing
 
 ----
 
+- click the stage ,for example [prod] ,
+- click the canary sheet
 
+----
+''''
+
+
+
+## 105. API Gateway - Throttles
+
+
+----
+
+limit is 
+    10,000 requets / second / account
+    * no matter what region
+    * no matter what services
+
+use plan
+    you can set some use plan setting
+    to limit the total request for API key to request a certain stage 
+
+* 
+    if u r using the lambda in the backend , 
+    dont forget you will also have a Throttles in lambda level
+        exam will test on this maybe
+
+----
+''''
+
+
+
+## 106. API Gateway - Fronting Step Functions
+----
+
+* actually API_Gateway is intergrated with logs of AWS service
+
+just choose the service u want at the resource setting
+    -  u may need to create a IAM role 
+    - API_Gateway will use this role to access the target aws service
+
+As for StepFunction
+    u can invoke the StepFunction by API_Gateway
+    in the API_Gateway's respone 
+        there wont be the execute result of StepFunction
+        there will be only the start time , the said StepFunction is invoked successfully
+            the execution itself may taking long time (even a year)
 ----
 ''''
 
