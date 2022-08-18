@@ -1,13 +1,489 @@
+简易memo
+
+## 80 （CFN template policy）
+----
+
+ - 在CFN template里可以加权限policy，来限制之后对此template生成的CFN Stack的update
+ - CFN stack在update的最后确认画面哪里，会显示当前的policy，这时你可以手动修改policy来回避限制
+ - 上边这个临时回避的操作并不会影响template的设定，下一次在进行update的时候还是会显示原来的policy
+
+----
+''''
+
+
+## Setion 81 （elastic beanstalk cli）
+
+----
+
+ - EB有一个不同于AWS cli的eb cli
+  ○ 常用命令 eb + 
+  status 状态检查
+  health 健康状况监视
+  logs 各种log
+  deploy 修改profile之后反应修改
+  terminate 删除/终止 EB
+
+
+----
+''''
+
+
+
+
+## Setion 82 - eb cli saved config
+
+
+----
+ - console中有一个东西叫saved configuration
+  ○ 可以用来区分, 或是用来生成不同的环境
+  ○ 可以使用console和cli来进行此项操作
+ - 生成saved config  :  eb config save
+ - 变更当前的config : eb setenv 
+ - 将文件的设定添加到eb的saved config中 : eb config put
+
+----
+''''
+
+
+
+## Setion 83 - eb   .ebextensions
+
+
+----
+
+ - 可以创建文件夹.ebextensions 来让eb作为其设定文件
+  ○ 其中将包含各种eb的config文件
+  ○ 文件名可以随意, 但是要是 .config 后缀
+  ○ 最后会将左右的config汇聚到一起
+ - 使用
+  ○ 将这个文件夹放到project的根目录
+  ○ 运行 eb deploy 
+  ○ 就会自动将设定打包到zip -> upload to s3 -> 运行config
+ - 如果 ebextensions  文件和 saved config 冲突了
+  ○ 有效设定的顺序
+   i. 直接再console和cli上手动设定
+   ii. Saved config
+   iii. ebextensions文件
+   iv. Default value
+
+----
+''''
+
+
+
+## Setion 84 - ebextensions resource
+
+
+----
+
+ - 你可以再ebextensions的config文件中使用 Resource 块
+ 来定义需要使用的资源
+ - 使用方法类似cfn , 甚至是语法用的 keyword 也是一样的
+  ○ 但是使用 yml文件格式, 在使用函数 如ref 等时候又变成 json
+   § ref的设定可以设定问eb的config 你可以在 eb 的console 看到相关的设定
+   § 但是在这里还是一个相对的值
+   § 只有在实际使用的地方, 如ec2 instance中, 查看eb的设定, 就会发现会解析为实际的参照值
+
+
+----
+''''
+
+
+
+## Setion 85 - RDS resource outside eb
+
+
+----
+
+ - 尽量不要将db (rds , dynamoDB )设定到ebextensions的resource block中
+  ○ 因为这样db也变成了eb的一部分, 当eb被删除或重新init的时候, db会被直接删除, 数据也就没了
+  ○ 而且db也会和eb的环境变成强绑定
+ - 推荐的做法是: 将db的相关内容使用另一个eb 或着 cfn 或者直接手动定义, 在app的eb外边
+  ○ 然后再app的eb中使用config等设定来参照相应的db资源
+
+----
+''''
+
+
+
+## Setion 86 - ebextensions for command & container command
+
+
+----
+ - 两者都是在ec2 上运行一些程序 , 区别在于运行的时间点
+ - Command
+  ○ 运行在所有的config 反映 和 app的deploy之前
+ - Container command
+  ○ 在config之后 , app的文件内容其实会反应到一个类似 stg的环境中 ,  这时 container command 生效 , 可以说是对app的 source code 进行了操作 , 然后将操作玩的source-code deploy 到实例上
+  ○ 如果的使用相同的设定, 来生成多个实例, 但是某些 container command 你只想运行一次, 比如db 数据的移动 , 这时可以使用 leader_only : true 来让该命令只运行一次
+----
+''''
+
+
+
+## Setion 87 - Good Feature to know 
+
+
+----
+ - eb的console上操作时会有很多推荐的设定模板 ， 什么web app之类的
+  ○ 然后选项里你也可以选 ， 低成本， 或着高可用， 基于这个选项可以在详细内容哪里发现生成的resource 会有所不同
+ - 在更新eb的设定或者app的内容后 ， eb里会自动帮我们保留版本
+  ○ 默认的最多保留1000 个
+  ○ 可以设定 life-cycle 对版本进行管理
+   § 毕竟后边都是存储在s3上的， 如果不需要删掉省的浪费钱
+ - 在eb的app里边， 点action ， 可以直接clone整个环境
+  ○ 可以使用这个功能来做各种环境
+ - 在上边的位置你也可以
+  ○ Delete ， 删除所有
+  ○ Rebuild ， 删除， 然后重新生成所有的resource
+ - Mangaged update
+  ○ 需要在config中 enable Managed platform updates
+  ○ 然后又各种的选项， 让你有灵活和详细的设定来更新eb的app
+   § 比如window time ， rollback选项等等
+----
+''''
+
+
+
+## Setion 88 - eb deploy Modes
+
+
+----
+ - 单节点 ： 简单便宜 - dev env
+ - 多节点 ：更高的可用性 - prod env
+ - Deploy mode 不多说了， 听了好多遍了
+  ○ All-at-once
+  ○ Rolling
+  ○ Rolling-with-additional-batches
+  ○ Immutable
+----
+''''
+
+
+
+
+## Setion 89 - Rolling update 
+
+----
+ - 直接在config里边设定deploymode
+  ○ 在项目 Rolling updates and deployments里
+  ○ 有两个大项
+   1. Application Deployment
+    这里你可以选择上边说的deploy mode ， 设定模式 和想对应的 batch size
+   2. Configuration updates
+    这里是选择vpc的设定或着vm的硬件设定的update模式
+   3. 最后还一个小项
+    包括health check和time out 的设定
+----
+''''
+
+## Setion 90 - Swap URL
+
+----
+ - eb中有一个功能，swap url，可以替换同一个app的不同环境的url
+  ○ 应该是利用了route53的功能来切换了cname
+ - 使用这个功能你可以做蓝绿部署
+----
+''''
+
+## Setion 91 - worker env
+
+----
+ - 前边的将的基本都是web app
+  ○ 使用的都是web env
+ - Worker env 简言之就是batch
+  ○ 用来处理一些长时间的，非即时的工作
+ - Worker env里可以使用cron.yml等设定文件来按一定的计划定时执行process
+ - 也可以使用sqs进行处理
+----
+''''
+
+
+
+
+
+## 93. Lambda - Overview
+----
+
+----
+''''
+
+
+## 94. Lambda - Sources and Use Cases
+----
+Lambda execution trigger
+    API GateWay
+    ALB(not as function as APIGateway)
+    EventBridge
+    CW logs 
+        -> anylise log
+    CodeCommit 
+        -> script
+    DynamoDB 
+        -> DynamoDB stream
+    Kinesis
+        real time reaction
+    S3
+        S3 event
+    SNS
+    SQS
+
+* S3 event / SNS / SQS
+    trigger lambda as a asynchronous process
+        it will have a queue in behind
+
+
+----
+''''
+
+
+## 95. Lambda - Security, Environment Variables, KMS and SSM
+----
+env variable can have encrypt by KMS
+    and you need to decypt the vars in you lambda's code yourself
+    and you need to add access to lambda execution IAM , to access the key in KMS
+
+or you can use the SSM params store for secret info
+    need to use the SSM SDK
+
+----
+''''
+
+
+## 96. Lambda - Versions, Aliases and Canary Routing
+
+----
+
+Version
+    is immutable
+    contained : code + config
+    each version has a ARN
+    
+$LATEST is also a Version
+
+Aliases
+    a pointer to a Version
+    Aliases iss mutable
+    enalbe Blue/Green
+        like : 90% to v1 , 10% to v2
+    each Aliases has a own ARN
+
+    in codedeploy for lambda
+        we have a deploy mode , [linear 10% every minute to the new version]
+        in back bone , is using this Aliases
+
+----
+''''
+
+
+## 97. Lambda - SAM Framework
+----
+* like EB
+SAM has a own cli beside AWS cli
+ - command
+    [sam build] 
+        will generate a folder .aws-sam for everything we will need for deploy
+    
+    [sam local invoke]
+        invoke the lambda locally ,( for test )
+            one time execution, pass a event name as params
+
+        docker is needed in your local env
+        
+    [sam local start-api]
+        docker is also needed
+        will start a services locally , you can test on it 
+            * actually it start a API Gateway locally
+    
+    [sam package]
+        package all file , and upload to s3
+    
+    [sam deploy]
+        deploy the code to lambda
+        
+            you can see the stack and template in cfn console
+
+
+[file]template.yaml
+    in the root of package
+    kind of like cfn temlate , 
+        almost the same
+        but has a line like "Transform: AWS:Serverless-2016-10-31"
+        which means SAM will transform this template into a cfn template , then deploy it 
+            this is how it work in behind
+
+[folder]events
+    the events for test
+    each event is a json file
+
+[folder]tests
+    the test you want to run
+
+----
+''''
+
+
+
+## 98. Lambda - SAM and CodeDeploy
+
+----
+
+SAM is intergrated with CodeDeply in it 
+
+Codedeploy can provide below feature in SAM deploy .
+you can add some lines and define it in you SAM template.yaml
+
+    - generate a Alias for the deployed version
+    - run some function bef/aft deployment
+    - several deploy mode 
+        e.x. [Canary10Percent10Minutes]
+    ....
+
+after run sam deploy
+    you can see a codeploy resource is create in the cfn stack
+    you can also file the new project in the CodeDeploy console
+
+----
+''''
+
+
+
+## 99. Step Functions - Overview
+
+----
+use case 
+    when oyu have a very complex workflow 
+    you need to isolate some functions , make it more visual and intuitive
+
+workflow defination will be in a json file
+    it can be transform to a view and you can view in console
+
+    you can also view the result & status on the view after execution
+     
+
+
+
+----
+''''
+
+
 
 ## XXXXXXXXX
-page XXXXXXXXXXX
 
 ----
-====== X ======
 
 
 ----
-image::XX[]
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
 ''''
 
 
