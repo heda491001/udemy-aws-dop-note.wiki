@@ -566,8 +566,176 @@ you need to define here
         green/blue (powered by CodeDeploy)
     - auto-scaling
 
+u can scale in the Cluster console 
+    like 
+        add the cluster's instance number 
+        add the services task number
+
 ----
 ''''
+
+
+
+## 112. ECS Service with Load Balancers
+----
+because the container need export to a port on EC2 instance
+which will not be the same on the same ec2 , 
+means u will has a lot of random port using on the ec2 instance
+
+to make the services easier to use , 
+ALB has feature called < dynamic host port mapping >, 
+that u can add ECS_Task to ALB as a target ,
+and ALB will refer the port which is using on the actually ec2 instance . 
+*
+    u need setup above setting in the ECS_Services defination
+    at the Load balancing part
+
+    u need to change the SG of all the ec2 instance in the ECS_Cluster ,
+    to allow ALB to talk to all the port on instacne , for dynamic port mapping 
+----
+''''
+
+
+## 113. ECR - Part I
+
+----
+ECR's access is control by IAM
+    so if you find some error for permission ,
+    probably your IAM is not setting correctly
+
+how to build and push to ECR
+*   0. create a repo on the ECR console
+    1. build a docker image locally
+    2. get login to ECR repo
+    3. tag the local docker image as [your-ECR-URL]/[Tag_name]:[version]
+    4. docker push
+----
+''''
+
+## 114. ECR - Part II
+----
+while using the ECR for ECS Services and Task defination 
+    u need to setupthe Services and Task IAM role proparely,
+    give the access to the ECR-repos for it
+----
+''''
+
+
+
+## 115. Fargate
+
+----
+AWS has changed the console a lot 
+
+to use Fargate
+    u just choose fargate as the host provider ,
+    while create the ECS or EKS cluster
+
+Before , fargate's average cost of a single capability is more expensive than EC2
+now AWS is providing [Saving plans] services also to Fargate container , 
+therefore the fargate is cheaper now .
+----
+''''
+
+
+
+## 116. ECS & Multi Docker Beanstalk
+----
+i m quite doubt if this " EB (EC2 cluster) + ECS " is still recommanded now 
+just using fargate is fine.
+----
+''''
+
+## 117. ECS - IAM Roles
+----
+the ECS_Task has a IAM_role
+    this is assumed by the container runing on cluster , 
+    basically for some app reson
+    e.g.
+        - Access of S3 , that your task can download/upload file from s3
+        - Access of some RDS , to use the database 
+        - Access to CW , to send App run log to CW 
+
+
+if u r using the EC2 instances as a host provider , 
+you will also need a IAM_Role attached to the EC2 instances of cluster. 
+
+    this is for ECS reson , basically can be the same for all EC2 instance
+    * if you using the default setting , aws seems have a default IAM_Role for it
+
+    Role has access like 
+        access to ECR   - to pull docker image 
+        access ECS      - for ECS-agent polling info from ECS
+        ....
+----
+''''
+
+## 118. ECS - Auto Scaling
+----
+now while create a ECS cluster , 
+    u must have a ASG for the cluster 
+    and have to setup a scaling policy for it 
+
+but 
+    this is just for the host provider, 
+    u still need to setup a Scaling policy for the ECS_Task
+
+sometime it can be defficult to combine these two ,
+    like 
+        Task may have error will scaling because 
+        there is no enough port on instance for container to export
+
+so the most simple solution is 
+    just use the Fargate 
+        then you only need to manage the Scaling-policy for Task
+    
+----
+''''
+
+
+## 119. ECS - CloudWatch Integrations
+----
+
+Logs
+    2 level of logs ,
+
+    1) App log in runing in container
+        just make sure ur ECS_Task execution role have the access to CW
+        * seems no need to instill a CW agent in container , it will working fine
+    2) docker log on host
+        Fargate will sent all logs to CW by default
+        is u r using the EC2 cluster , you may need to setup ur self
+    
+Metrics
+    ECS provide 2 metrics by default
+        1) at ec2 cluster level
+        2) at ECS_Services level
+    
+    u can have a Task/Container level Metrics by option
+        of course , cost extra monery
+
+Event(EventBridge)  
+    Event-source
+        e.g.
+            - Task/Container status change 
+    Event-target
+        e.g.
+            - start a ECS_Task / ECS_Services by CORN schedule
+
+----
+''''
+
+## 120. ECS - CodePipeline CICD
+----
+just refer below diagram
+    * for more info , click here https://ecsworkshop.com/
+----
+''''
+image::https://ecsworkshop.com/images/cd-pipeline.svg[]
+
+
+
+
 
 
 
@@ -581,14 +749,6 @@ you need to define here
 
 
 
-## XXXXXXXXX
-
-----
-
-
-----
-''''
-
 
 
 ## XXXXXXXXX
@@ -601,14 +761,6 @@ you need to define here
 
 
 
-## XXXXXXXXX
-
-----
-
-
-----
-''''
-
 
 
 ## XXXXXXXXX
@@ -618,6 +770,20 @@ you need to define here
 
 ----
 ''''
+
+
+
+
+
+## XXXXXXXXX
+
+----
+
+
+----
+''''
+
+
 
 
 
