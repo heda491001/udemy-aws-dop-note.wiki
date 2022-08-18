@@ -498,7 +498,7 @@ As for StepFunction
 
 
 
-## XXXXXXXXX
+## 108. What is Docker?
 
 ----
 
@@ -508,30 +508,63 @@ As for StepFunction
 
 
 
-## XXXXXXXXX
+## 109. ECS Clusters
 
 ----
 
+ECS is using EC2 instance in behind
+    usually several instances , A.K.A a ec2 cluster
+    need to run ECS_agent on each instance 
+        which is actually is a docker container
 
-----
-''''
 
-
-
-## XXXXXXXXX
-
-----
-
+EC2 cluster for ECS can be create at the ECS console
 
 ----
 ''''
 
 
 
-## XXXXXXXXX
+## 110. ECS Task Definition
 
 ----
+Task
+    define in JSON form
+    contain the info of how the container run
+        * knid of like the docker compose file
 
+Task can define a IAM_role which the container will use
+
+TASK defination build ,
+    in ECS console
+    u can click click click , 
+    it will be transform into JSON format , 
+    and saved in the ECS console
+
+defination contain
+    cpu / memory
+    image file
+    IAM role
+    vpc / subnet
+    ....
+
+----
+''''
+
+
+
+## 111. ECS Service
+----
+Actually runing some Task which is defined
+
+you need to define here 
+    - Task u want to run
+    - how many task u want to run ,
+      and the minimain healthy Task is needed 
+    - deploy mode
+        rolling
+        green/blue (powered by CodeDeploy)
+    - auto-scaling
 
 ----
 ''''
