@@ -730,68 +730,91 @@ Event(EventBridge)
 just refer below diagram
     * for more info , click here https://ecsworkshop.com/
 ----
-''''
 image::https://ecsworkshop.com/images/cd-pipeline.svg[]
+''''
 
-
-
-
-
-
-
-## XXXXXXXXX
-
+## 121. OpsWorks - Getting Started Part 1
 ----
+OpsWork -> AWS managed [Chef]
+    Chef : simply , 3rd party cfn
+
+contain 3 services
+    - OpsWork Stacks
+    - OpsWork for Chef automate
+    - OpsWork for Puppet Enterprise
+
+only OpsWork Stacks will come into the Exam
+
+template of [Chef] is called [CookBook]
+    * make sense , innit ?
+----
+image:https://docs.aws.amazon.com/opsworks/latest/userguide/images/php_walkthrough_arch_4.png[]
+
+''''
+
+## 122. OpsWorks - Getting Started Part 2
+----
+
+instance has two type
+    1. based on time(Schedule)
+    2. based on load
+
 
 
 ----
 ''''
 
-
-
-
-
-## XXXXXXXXX
-
+## 123. OpsWorks - Lifecycle Events
 ----
+Stack has 5 lifeCycle event,
+each have a Recipe
 
+1) Setup
+    after a instance is booting
 
-----
-''''
+2) Configure
+    occurs on all stacks instance on below cases
+        - instacne enters or leaves the online state
+            * not only the one enter/leave , Configure event will occur on all the instaces
+        - u assosiate/disassociate a EIP within a instance 
+        - u attach/detach ELB to a instance
 
+3) Deploy
+    deploy app on instance
 
+4) Undeloy
+    delete app on instace
 
-
-
-## XXXXXXXXX
-
-----
-
-
-----
-''''
-
-
-
-
-
-## XXXXXXXXX
-
-----
-
-
+5) Shutdown
+    when you delete a instance , 
+    will run before the instance VM is actually terminated
+        * for some cleanup task
 ----
 ''''
 
 
+## 124. OpsWorks - Auto Healing & CloudWatch Events
+----
+Auto-healing
+    when unhealthy , it will recovered automatically
+    for EBS backend
+        - ec2 instance will terminate 
+        - and then start a new one
 
+unhealth is define in CW
+----
+''''
 
-
-## XXXXXXXXX
-
+## 125. OpsWorks - Summary & Cleanup
 ----
 
-
+- we create OpsWorks [Stacks]
+- [Stacks] can have several [instance]
+- [instance] have 5 lifecycle events , each can have a recipe
+- [Configure-lifecycle-event] is occured on all instances
+- u can define [App] , which need a resource
+- using [deployments] , to deploy [App] to [instances]
+- you can have  [Monitoring] , and [Permissions] management
 ----
 ''''
 
