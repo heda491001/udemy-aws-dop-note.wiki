@@ -1,13 +1,242 @@
 
-## XXXXXXXXX
-page XXXXXXXXXXX
-
+## 127. CloudTrail - Overview
 ----
-====== X ======
+CloudTrail
+    trail all API-call within ur account
+    and send log to CW or S3
+        ↑ need a IAM_role for permission
 
+the logs is in JSON format
 
+log will have 15mins delay
 ----
-image::XX[]
 ''''
 
+## 128. CloudTrail - Log Integrity
+----
+
+Cloud Trail has a feature that you can check the  Intergrity
+  means
+    - is the log files been deleted
+    - is the log files been modified
+
+
+----
+''''
+
+## 129. CloudTrail - Cross Account Logging
+----
+how to monitor multi-account CloudTrail logs ?
+# actually , quite simple
+  1) setup the cloudTrail in all the account , 
+  2) send the logs into same S3 bucket in a centrol account
+      don't forget to set the bucket policy in S3 , 
+      and enable file push from multi-account
+
+3 main services
+  - ~ Streams
+  - ~ Analytics
+  - ~ Firehose
+
+----
+''''
+
+## 130. Kinesis - Data Streams Overview
+----
+AWS managed Apache Kafka
+  almost the same API
+
+Advantage:
+  - great for app logs , metrics IoT , clickstreams
+  - great for [real-time] big data
+  - great for streaming processing frameworks 
+      such as Spark, NiFi , etc 
+
+data is automatically replicated in 3 AZs (for HA)
+
+----
+
+----
+Stream will be divided into Shard
+  data will be ordered in Shards/Partitions
+  Scalability - more shard , more thoughput , (more cost)
+
+data retention is 1~7 days
+able to reprocess/replay the data stream
+Multiple app can consume the same stream
+
+immutability - once data is insert into Stream , it can't be deleted/changed manully
+
+data record
+  [Data Blob] + [Record Key] + [Sequence number]
+  
+  [Data Blob]
+    - 1 MB
+  [Record Key] 
+    - key to group shard , same key same shard
+    - use a highly distributed key to avoid "hot partition" problem
+  [Sequence number]
+    - unique num for each record
+    - Managed by Kinesis after ingestion
+
+----
+----
+Limits
+
+- Producer : 
+    1MB/s or 1000 messages/s at write PER SHARD
+    “ProvisionedThroughputException” otherwise
+
+- Consumer Classic: 
+    2MB/s at read PER SHARD across all consumers
+    5 API calls per second PER SHARD across all consumers
+    = if 3 different applications are consuming, possibility of throttling
+
+- Data Retention:
+    24 hours data retention by default
+    Can be extended to 7 days
+
+----
+
+----
+Producers
+* - Kinesis SDK
+  - Kinesis Producer Library (KPL)
+  - Kinesis Agent
+* - CloudWatch Logs
+  - 3rd party libraries: Spark, Log4J Appenders, Flume, Kafka Connect, NiFi...
+
+Consumers
+  - Kinesis SDK
+  - Kinesis Client Library (KCL)
+  - Kinesis Connector Library
+  - Kinesis Firehose
+  - AWS Lambda
+  - 3rd party libraries: Spark, Log4J Appenders, Flume, Kafka Connect...
+----
+
+----
+Kinesis Client Library (KCL)
+  - KCL uses DynamoDB to checkpoint offsets
+  - KCL uses DynamoDB to track other workers and share the work amongst shards
+  - Great for reading in a distributed manner
+  - limit of KCL app number : 1 shard , 1 KCL app
+----
+
+''''
+
+
+## 131. Kinesis - Data Firehose & Analytics Overview
+
+----
+- Fully Managed 
+- Near real time 
+    60 seconds latency minimum 
+    Kinesis Stream is real time
+
+
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+## XXXXXXXXX
+----
+
+----
+''''
+
+----
+====== Reference Links for Domain 3 ======
+
+
+CloudTrail:
+
+  https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-cli.html
+
+  https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-receive-logs-from-multiple-accounts.html
+
+  https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-sharing-logs.html
+
+CloudWatch:
+
+  https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html#Metric
+
+  https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/metrics-collected-by-CloudWatch-agent.html#linux-metrics-enabled-by-CloudWatch-agent
+
+  https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Counting404Responses.html
+
+  https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html
+
+  https://aws.amazon.com/blogs/big-data/power-data-ingestion-into-splunk-using-amazon-kinesis-data-firehose/
+
+  https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/SubscriptionFilters.html#FirehoseExample
+
+  https://docs.aws.amazon.com/AmazonCloudWatch/latest/events/Create-CloudWatch-Events-CloudTrail-Rule.html
+
+  https://docs.aws.amazon.com/AmazonS3/latest/user-guide/enable-event-notifications.html
+
+X-Ray:
+
+  https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html
+
+  https://aws.amazon.com/blogs/devops/using-amazon-cloudwatch-and-amazon-sns-to-notify-when-aws-x-ray-detects-elevated-levels-of-latency-errors-and-faults-in-your-application/
+
+Amazon ES:
+
+  https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_ES_Stream.html
+  
+Tagging in AWS
+
+  https://aws.amazon.com/answers/account-management/aws-tagging-strategies/
+
+----
 
