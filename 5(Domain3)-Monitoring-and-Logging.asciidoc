@@ -129,16 +129,59 @@ Kinesis Client Library (KCL)
 ## 131. Kinesis - Data Firehose & Analytics Overview
 
 ----
+Kinesis Data Firehose
+
 - Fully Managed 
 - Near real time 
     60 seconds latency minimum 
     Kinesis Stream is real time
 
+- receive Data from
+    SDK - Kinesis Producer Library(KPL)
+    Kinesis Agent / Kinesis Data Stream / CloudWatch logs & Events
+    IoT rules actions
+- load Data into 
+    Redshift / s3 / AWS OpenSearch (old ElasticSearch) / splunk
 
 
+- auto scaling
+    managed by aws
+- Data transformation through Lambda (format)
+- support compression (gzip zip and snappy) when target is s3
+- pay for amount of data going through Firehose
+    * no cost on infra
+ 
+----
+----
+Kinesis Data Streams vs Firehose 
+
+- Streams 
+    Going to write custom code (producer / consumer) 
+    Real time (~200 ms latency for classic) 
+    Must manage scaling (shard splitting / merging) 
+    Data Storage for 1 to 7 days, replay capability, multi consumers 
+    Use with Lambda to insert data in real-time to ElasticSearch (for example) 
+
+- Firehose 
+    Fully managed, send to S3, Splunk, Redshift, ElasticSearch 
+    Serverless data transformations with Lambda 
+    Near real time (lowest buffer time is 1 minute) 
+    Automated Scaling 
+    No data storage
+----
+----
+Kinesis Data Analytics
+
+- Perform real-time analytics on Kinesis Streams using SQL 
+- Kinesis Data Analytics: 
+    Auto Scaling 
+    Managed: no servers to provision 
+    Continuous: real time 
+- Pay for actual consumption rate 
+- Can create streams out of the real-time queries
 ----
 ''''
-## XXXXXXXXX
+## 132. Kinesis - Data Firehose Hands On
 ----
 
 ----
