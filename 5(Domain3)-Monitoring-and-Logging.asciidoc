@@ -184,58 +184,388 @@ Kinesis Data Analytics
 ## 132. Kinesis - Data Firehose Hands On
 ----
 
+basically , kinesis is like a buffer for Stream data
+  so you can setup buffer memo size and refresh time for it
+
 ----
 ''''
+## 133. CloudWatch Metrics - Overview
+----
+ec2 
+  frequncy
+    basic  = 5min
+    detail = 1min
+  avalible back to 15 month ago
+    but less frequncy 
+----
+''''
+
+## 134. CloudWatch Metrics - Metrics to Know
+----
+ec2 
+  - some for disk (e.g read / write) 
+      is for instance storeage
+      wont have these if we are using EBS volumn
+  - dont have metrics
+      RAM
+      process info
+
+EBS
+  - have 
+      io , bust balance
+  - dont have metrics
+      usage
+
+ASG
+  - have
+      min/max group size , intance number
+
+LoadBalancer
+  - have
+      response time , request number ....
+      error count 
+      connection count
+
+RDS
+  - have 
+      cpu / memo / read/ write / connection 
+
+----
+''''
+
+## 135. CloudWatch Metrics - Custom Metrics
+----
+resolution
+    standard - 1 min
+    high     - 1 sec
+
+u can push data to CW metrics manually by CLI
+more useful choice is using AWS CW Agent
+----
+''''
+
+## 136. CloudWatch Metrics - Exports
+----
+use the API call 
+  - called 
+      CloudWatch Gets-Metrics-Statistics
+  - by this we can 
+      get status of CW metrics
+      export metrics data to S3
+
+  
+----
+''''
+
+## 137. CloudWatch Alarms - Overview
+----
+
+CW Alarm is track on Metrics
+    - e.g. if the value over xxx , it will warning
+    - ONE Alarm can only select ONE mectrics
+          means you can not combine multi-metrics
+
+Alarm reaction/trigger 
+  # so if it's in alarm , what it can do 
+  in CW Alarm side setting , can setup trigger to 
+    1) SNS topic
+        e.g.  - send mail 
+    2) ASG
+        e.g.  - add some instance
+    3) EC2
+        e.g.  - restart the intance
+
+  you can also setup a role in EventBridge, 
+    track on [CW Alarm status change]
+
+----
+''''
+
+## 138. CloudWatch Alarms - Billing Alarms
+
+----
+Billing Alarm can only setup in [us-east-1] region 
+  N. Virginia
+----
+''''
+
+
+## 139. CloudWatch Logs - Console Overview
+
+----
+logs can divide in to log-groups
+----
+''''
+
+
+## 140. CloudWatch - Unified CloudWatch Agent
+
+----
+
+to push log to CW_log or mata-data to CW-metrics 
+we need to setup a IAM-role or policy to get the permission 
+
+1)
+  setup permission
+2)
+  install clouldwatch agent
+3)
+  run the set-up wizard of CW-agent
+      - lots of setting 
+      - it will generate a json file of all setting 
+      - you can export these setting in to SSM params-store
+          if so , u need to setup the permission to push setting to SSM
+
+4)
+  start the CW-agent use the setting 
+      u have 2 choices to refering the setting 
+        1. refer a local file
+            # the file generate in 3) is fine
+        2. refer from SSSM params store
+            # the params pushed in 3)
+            # need the read permission to get param from SSM
+
+
+
+----
+''''
+
+## 141. CloudWatch Logs - Metric Filters & Alarms
+
+----
+
+u can create a filter to check the CW-log stream 
+  for example , 
+    grep the 4xx error from the app log sent to CW
+  
+  base on this filter , 
+    you can setup a metrics on this 
+
+
+----
+''''
+
+## 142. CloudWatch Logs - Export to S3
+----
+
+how to export CW-logs to s3 ?
+
+  1)
+    - on cw-log console 
+    - choose the group or stream you want 
+    - click [action] , click [export to s3]
+  
+but this 1) is completely manual work , 
+so how to automate above ?
+
+  2)
+    - create a cron on EventBridge
+    - trigger a lambda to export log to s3
+
+but this 2) has some lagging ,
+so what if i want something more real-time 
+
+  3)
+    use the [log subscriptions] in next lecture
+
+
+----
+''''
+
+## 143. CloudWatch Logs - Logs Subscriptions + Kinesis Data Firehose Hands On
+
+----
+
+if you want some real-time to the CW-log , 
+there is a feature call [Logs Subscriptions]
+  kind of a stream things
+
+    the services that can [Subscriptions] to CW-log is 
+      - kinesis stream
+      - kinesis firehose
+      - lambda
+
+
+    # if on the CW-log console to create a Subscriptions
+      you can see [AWS OpenSearch] also
+        actually , this is using lambda in behind , so kinds of the same thing
+
+although we said it's real-time re-action
+  - kinesis stream
+  - lambda
+      these 2 will proform in real-time
+
+  - kinesis firehose
+      still have some lagging , 
+      firehose is a Near-real-time service
+        it will wait for the buffer
+
+
+don't forget to create a IAM role for Kinesis 
+    the permission to get CW-log
+
+
+[Subscriptions] can be created in both AWS console and AWS cli 
+
+
+----
+''''
+
+
+## 144. All Kind Of Logs
+
+----
+
+Application Logs
+  - Logs that are produced by your application code
+  - Contains custom log messages, stack traces, and so on
+  - Written to a local file on the filesystem
+  - Usually streamed to CloudWatch Logs using a CloudWatch Agent on EC2
+  - If using Lambda, direct integration with CloudWatch Logs
+  - If using ECS or Fargate, direct integration with CloudWatch Logs
+  - If using Elastic Beanstalk, direct integration with CloudWatch Logs
+
+
+Operating System Logs (Event Logs, System Logs)
+  - Logs that are generated by your operating system (EC2 or on-premise instance)
+  - Informing you of system behavior (ex: /var/log/messages or /var/log/auth.log)
+  - Usually streamed to CloudWatch Logs using a CloudWatch Agent
+
+Access Logs
+  - list of all the requests for individual files that people have requested from a website
+  - Example for httpd: /var/log/apache/access.log
+  - Usually for load balancers, proxies, web servers, etc… 
+  - AWS provides some access logs
+
+AWS Managed Logs
+
+  - Load Balancer Access Logs 
+      e.g. (ALB, NLB, CLB) => to S3
+      Access logs for your Load Balancers
+
+  - CloudTrail Logs 
+      => to S3 and CloudWatch Logs
+      Logs for API calls made within your account 
+
+  - VPC Flow Logs 
+      => to S3 and CloudWatch Logs
+      Information about IP traffic going to and from network interfaces in yourVPC 
+
+  - Route 53 Access Logs 
+      => to CloudWatch Logs
+      Log information about the queries that Route 53 receives 
+
+  - S3 Access Logs 
+      => to S3
+      Server access logging provides detailed records for the requests that are made to a bucket 
+
+  - CloudFront Access Logs 
+      => to S3
+      Detailed information about every user request that CloudFront receives 
+
+
+
+----
+''''
+
+## 145. CloudWatch Events - Overview
+----
+now is called EvnetBridge
+  has some extend feature, such as support some 3rd party intergration .
+
+the old fashion CW-Event is still avalible in CW console
+
+
+
+----
+''''
+
+## 146. CloudWatch Events - Integration with CloudTrail API
+----
+
+on the trigger side of CW-event 
+you can see lots of AWS services has a event type called 
+    [AWS API Call via CloudTrail]
+
+  - you can has automatic reaction on any aws-api called 
+      e.g. send a notice mail when some one create a AMI image.
+
+  - you need to enable Cloud-trail on you account 
+      otherwise it when work
+----
+''''
+
+## 147. CloudWatch Events - vs S3 Events
+----
+
+S3-event
+  target is only 
+    - SNS
+    - SQS
+    - lambda
+  not support all kind of action/API-call
+
+CW-event
+  support more
+    e.g. have bucket level operation
+  but more setting
+    need permission of Cloud-Trail to track the log of S3
+    
+----
+''''
+
+## 148. CloudWatch Dashboards - Overview
+----
+
+how it work
+  - choose a CW-metrics on you AWS console
+  - make a graph from the metrics
+
+can be multi-region
+
+you may already see lots of graph
+  that by default , we have aws-service-dashboard
+
+----
+''''
+
+## 149. X-Ray - Overview
+----
+https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html?icmpid=docs_xray_console
+
+----
+''''
+
+
+## 150. X-Ray - DevOps automation
+----
+  https://aws.amazon.com/blogs/devops/using-amazon-cloudwatch-and-amazon-sns-to-notify-when-aws-x-ray-detects-elevated-levels-of-latency-errors-and-faults-in-your-application/
+
+
+----
+image::https://d2908q01vomqb2.cloudfront.net/7719a1c782a1ba91c031a682a0a2f8658209adbf/2017/12/19/architecture-1024x576.png[]
+
+''''
+
+
 ## XXXXXXXXX
 ----
 
 ----
 ''''
+
+
 ## XXXXXXXXX
 ----
 
 ----
 ''''
-## XXXXXXXXX
-----
 
-----
-''''
-## XXXXXXXXX
-----
 
-----
-''''
-## XXXXXXXXX
-----
+150. X-Ray - DevOps automation
+151. Amazon ES - ElasticSearch + Logstash + Kibana
+152. Amazon ES - Hands On
 
-----
-''''
-## XXXXXXXXX
-----
-
-----
-''''
-## XXXXXXXXX
-----
-
-----
-''''
-## XXXXXXXXX
-----
-
-----
-''''
-## XXXXXXXXX
-----
-
-----
-''''
-## XXXXXXXXX
-----
-
-----
-''''
 
 ----
 ====== Reference Links for Domain 3 ======
