@@ -539,7 +539,7 @@ https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html?icmpid=docs_xray_
 
 ## 150. X-Ray - DevOps automation
 ----
-  https://aws.amazon.com/blogs/devops/using-amazon-cloudwatch-and-amazon-sns-to-notify-when-aws-x-ray-detects-elevated-levels-of-latency-errors-and-faults-in-your-application/
+https://aws.amazon.com/blogs/devops/using-amazon-cloudwatch-and-amazon-sns-to-notify-when-aws-x-ray-detects-elevated-levels-of-latency-errors-and-faults-in-your-application/
 
 
 ----
@@ -548,23 +548,58 @@ image::https://d2908q01vomqb2.cloudfront.net/7719a1c782a1ba91c031a682a0a2f865820
 ''''
 
 
-## XXXXXXXXX
+## 151. Amazon ES - ElasticSearch + Logstash + Kibana
 ----
+
+# it's called OpenSearsh now 
+  ElasticSearch is not a open source project anymore 
+  so AWS need to change the name on their side
+
+ElasticSearch: 
+  - provide search and indexing capability
+  - You must specify instance types, multi-AZ, etc
+
+Kibana:
+  - Provide real-time dashboards on top of the data that sits in ES
+  - Alternative to CloudWatch dashboards 
+    (more advanced capabilities)
+
+Logstash:
+  - Log ingestion mechanism, use the “Logstash Agent”
+  - Alternative to CloudWatch Logs (you decide on retention and granularity)
 
 ----
 ''''
 
 
-## XXXXXXXXX
+## 152. Amazon ES - Hands On
+
 ----
+
+basically it's a app run on a ec2 instance
+
+  you need some setting of the instance that OpenSearch running 
+      like , instance type , vpc ....
+  and you will need some setting for the opensearch app
+
 
 ----
 ''''
 
 
-150. X-Ray - DevOps automation
-151. Amazon ES - ElasticSearch + Logstash + Kibana
-152. Amazon ES - Hands On
+## 153. Tagging in AWS
+----
+
+https://aws.amazon.com/answers/account-management/aws-tagging-strategies/
+
+above and been archived
+
+----
+''''
+
+
+
+
 
 
 ----
